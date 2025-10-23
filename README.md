@@ -2,6 +2,13 @@
 
 Система аутентификации и авторизации на Django REST Framework с JWT токенами и ролевой моделью доступа.
 
+**Особенности:**
+- JWT аутентификация
+- Ролевая система доступа (admin/editor/viewer)
+- Универсальная проверка прав через HasModelPermission
+- Фикстуры для быстрой настройки тестовых данных
+- Полное покрытие тестами (46 тестов)
+
 ## Быстрый старт
 
 ```bash
@@ -18,7 +25,7 @@ DB_PORT=5432
 
 # 3. Запуск
 python manage.py migrate
-python manage.py load_all_data
+python manage.py load_all_data # для загрузки фикстурут
 python manage.py runserver
 ```
 
