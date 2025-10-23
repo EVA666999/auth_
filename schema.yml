@@ -1,0 +1,484 @@
+openapi: 3.0.3
+info:
+  title: Authentication & Authorization API
+  version: 1.0.0
+  description: Система аутентификации и авторизации с JWT токенами
+paths:
+  /api/v1/authorization/resources/resource/:
+    get:
+      operationId: authorization_resources_resource_retrieve
+      description: Универсальный endpoint для проверки прав доступа. Поддерживает
+        GET (read) и POST (write)
+      summary: Защищенный ресурс
+      tags:
+      - Защищенные ресурсы
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: Доступ разрешен
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Не аутентифицирован
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Нет прав доступа
+          description: ''
+    post:
+      operationId: authorization_resources_resource_create
+      description: Универсальный endpoint для проверки прав доступа. Поддерживает
+        GET (read) и POST (write)
+      summary: Защищенный ресурс
+      tags:
+      - Защищенные ресурсы
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: Доступ разрешен
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Не аутентифицирован
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Нет прав доступа
+          description: ''
+  /api/v1/authorization/users/{id}/rules/:
+    get:
+      operationId: authorization_users_rules_retrieve
+      description: Возвращает права указанного пользователя (только для администраторов)
+      summary: Права пользователя
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - Администрирование
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: Права получены
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Требуется аутентификация
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Доступ запрещен - требуется роль администратора
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Пользователь не найден
+          description: ''
+  /api/v1/authorization/users/me/:
+    get:
+      operationId: authorization_users_me_retrieve
+      description: Возвращает права текущего пользователя
+      summary: Мои права
+      tags:
+      - Пользователь
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: Права получены
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Требуется аутентификация
+          description: ''
+  /api/v1/authorization/users/update_roles/:
+    post:
+      operationId: authorization_users_update_roles_create
+      description: Позволяет администратору изменять роли пользователей
+      summary: Обновление ролей
+      tags:
+      - Администрирование
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRulesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UpdateRulesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateRulesRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: Роли обновлены
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Неверные данные
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Доступ запрещен - требуется роль администратора
+          description: ''
+  /api/v1/users/delete_account/:
+    delete:
+      operationId: users_delete_account_destroy
+      description: Мягкое удаление аккаунта пользователя (is_active=False)
+      summary: Удаление аккаунта
+      tags:
+      - Пользователь
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: Аккаунт успешно удален
+          description: ''
+  /api/v1/users/login/:
+    post:
+      operationId: users_login_create
+      description: Аутентификация пользователя по email и паролю
+      summary: Вход в систему
+      tags:
+      - Аутентификация
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserLoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserLoginRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: Успешный вход в систему
+          description: ''
+  /api/v1/users/logout/:
+    post:
+      operationId: users_logout_create
+      description: Выход пользователя из системы
+      summary: Выход из системы
+      tags:
+      - Аутентификация
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: Успешный выход из системы
+          description: ''
+  /api/v1/users/profile/:
+    get:
+      operationId: users_profile_retrieve
+      description: Возвращает данные профиля текущего пользователя
+      summary: Получение профиля
+      tags:
+      - Пользователь
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+  /api/v1/users/register/:
+    post:
+      operationId: users_register_create
+      description: Создание нового пользователя в системе
+      summary: Регистрация пользователя
+      tags:
+      - Аутентификация
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistrationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserRegistrationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserRegistrationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                description: Пользователь успешно зарегистрирован
+          description: ''
+  /api/v1/users/update_profile/:
+    put:
+      operationId: users_update_profile_update
+      description: Позволяет пользователю обновить свои данные
+      summary: Обновление профиля
+      tags:
+      - Пользователь
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                description: Профиль успешно обновлен
+          description: ''
+components:
+  schemas:
+    UpdateRulesRequest:
+      type: object
+      description: Сериализатор для обновления правил доступа
+      properties:
+        user_id:
+          type: integer
+          description: ID пользователя
+        role_names:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          description: Список названий ролей для назначения (admin, editor, viewer)
+      required:
+      - role_names
+      - user_id
+    UserLoginRequest:
+      type: object
+      description: Сериализатор для входа в систему
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+      - email
+      - password
+    UserProfile:
+      type: object
+      description: Сериализатор для профиля пользователя
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        is_active:
+          type: boolean
+          title: Активен
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Дата создания
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+      required:
+      - created_at
+      - email
+      - first_name
+      - full_name
+      - id
+      - last_name
+      - roles
+    UserProfileRequest:
+      type: object
+      description: Сериализатор для профиля пользователя
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          minLength: 1
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          title: Фамилия
+          maxLength: 150
+        is_active:
+          type: boolean
+          title: Активен
+      required:
+      - email
+      - first_name
+      - last_name
+    UserRegistrationRequest:
+      type: object
+      description: Сериализатор для регистрации пользователя
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        first_name:
+          type: string
+          minLength: 1
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          title: Фамилия
+          maxLength: 150
+        is_active:
+          type: boolean
+          title: Активен
+        username:
+          type: string
+          minLength: 1
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password_confirm:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - first_name
+      - last_name
+      - password
+      - password_confirm
+      - username
+    UserUpdateRequest:
+      type: object
+      description: Сериализатор для обновления пользователя
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          minLength: 1
+          title: Фамилия
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+      required:
+      - first_name
+      - last_name
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

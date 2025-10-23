@@ -1,0 +1,23 @@
+[
+  {
+    "model": "authentication.role",
+    "pk": 1,
+    "fields": {
+      "permissions": [1, 2, 3, 4, 5, 6]
+    }
+  },
+  {
+    "model": "authentication.role",
+    "pk": 2,
+    "fields": {
+      "permissions": [2, 5]
+    }
+  },
+  {
+    "model": "authentication.role",
+    "pk": 3,
+    "fields": {
+      "permissions": [1, 4]
+    }
+  }
+]
